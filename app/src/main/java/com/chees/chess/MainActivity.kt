@@ -198,12 +198,11 @@ class MainActivity : Activity() {
                     stateListAnimator = null
                     isAllCaps = false
 
-                    val params = GridLayout.LayoutParams().apply {
-                        width = cell
-                        height = cell
-                        rowSpec = GridLayout.spec(r)
-                        columnSpec = GridLayout.spec(c)
-                    }
+                    val params = GridLayout.LayoutParams()
+                    params.width = cell
+                    params.height = cell
+                    params.rowSpec = GridLayout.spec(r)
+                    params.columnSpec = GridLayout.spec(c)
 
                     boardView.addView(this, params)
                     setOnClickListener { onSquareClick(r, c) }
