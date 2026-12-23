@@ -29,6 +29,8 @@ class MainActivity : Activity() {
     private var enPassant: Pair<Int, Int>? = null
     private var gameOver = false
     private var vsComputer = false
+    private var pinkParty = false
+    private var mammothPoints = 0
 
     private lateinit var status: TextView
     private lateinit var boardView: GridLayout
@@ -86,6 +88,10 @@ class MainActivity : Activity() {
             startGame(true)
         }
 
+        addHomeButton(root, "РОЗОВАЯ ПАРТИЯ") {
+            startGame(false, true)
+        }
+
         addHomeButton(root, "♜  НОВАЯ ПАРТИЯ") {
             startGame(false)
         }
@@ -120,8 +126,9 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(1, height)
     }
 
-    private fun startGame(computer: Boolean) {
+    private fun startGame(computer: Boolean, pink: Boolean = false) {
         vsComputer = computer
+        pinkParty = pink
         resetGame()
         showGame()
     }
@@ -149,6 +156,7 @@ class MainActivity : Activity() {
 
         enPassant = null
         gameOver = false
+        mammothPoints = 0
     }
 
     private fun showGame() {
@@ -160,7 +168,7 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "♚ CHEES"
+            text = if (pinkParty) "CHEES PINK" else "♚ CHEES"
             textSize = 27f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(green)
@@ -282,16 +290,24 @@ class MainActivity : Activity() {
                     else Color.BLACK
                 )
 
-                var color = if ((r + c) % 2 == 0)
-                    lightSquare else darkSquare
+                var color = if (pinkParty) {
+                    if ((r + c) % 2 == 0) Color.rgb(255, 225, 239)
+                    else Color.rgb(201, 95, 145)
+                } else {
+                    if ((r + c) % 2 == 0) lightSquare else darkSquare
+                }
 
-                if (selected == Pair(r, c)) color = highlight
+                if (selected == Pair(r, c)) {
+                    color = if (pinkParty) Color.rgb(255, 190, 70) else highlight
+                }
 
                 if (moves.any { it.tr == r && it.tc == c }) {
-                    color = Color.rgb(125, 170, 90)
+                    color = if (pinkParty) Color.rgb(245, 145, 185)
+                    else Color.rgb(125, 170, 90)
                 }
 
                 button.setBackgroundColor(color)
+                button.elevation = 4f
             }
         }
 
@@ -299,10 +315,11 @@ class MainActivity : Activity() {
         val check = isInCheck(whiteTurn)
 
         status.text = when {
-            gameOver -> "Партия завершена"
-            check -> "$side: ШАХ!"
+            gameOver -> "Партия завершена • Мамонт: $mammothPoints"
+            check -> "$side: ШАХ! • Мамонт: $mammothPoints"
             else -> "Ход: $side" +
-                if (vsComputer) "  •  Компьютер" else "  •  Два игрока"
+                (if (vsComputer) "  •  Компьютер" else "  •  Два игрока") +
+                "  •  Мамонт: $mammothPoints"
         }
     }
 
@@ -570,6 +587,7 @@ class MainActivity : Activity() {
     private fun makeMove(m: Move) {
         val piece = board[m.fr][m.fc]
         val captured = board[m.tr][m.tc]
+        if (captured != '.' || m.enPassant) mammothPoints++
 
         if (piece == 'K') {
             whiteKingSide = false
